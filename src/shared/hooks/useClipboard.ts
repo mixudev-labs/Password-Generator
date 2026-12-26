@@ -108,16 +108,20 @@ export function useClipboard(onNotify?: (msg: string, tone?: 'success' | 'info' 
             }
             setCountdown(null);
             try {
-              // Attempt clipboard clear if page is focused; fail silently if browser blocks background access
+              // Clipboard APIs can be denied in background tabs; never claim clearing succeeded in that case.
               if (document.hasFocus() && navigator.clipboard?.writeText) {
                 const current = await navigator.clipboard.readText?.().catch(() => lastCopiedRef.current);
                 if (!current || current === lastCopiedRef.current) {
                   await navigator.clipboard.writeText('');
                   onNotify?.('Clipboard dibersihkan otomatis untuk keamanan', 'info');
+                } else {
+                  onNotify?.('Clipboard tidak diubah karena sudah berisi teks lain', 'info');
                 }
+              } else {
+                onNotify?.('Auto-hapus clipboard tertunda: halaman tidak sedang aktif', 'warn');
               }
             } catch {
-              // Browser denied background clipboard clear — ignore gracefully
+              onNotify?.('Browser menolak auto-hapus clipboard. Hapus clipboard secara manual.', 'warn');
             }
           } else {
             setCountdown(remaining);

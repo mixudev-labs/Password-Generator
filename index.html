@@ -2,6 +2,22 @@
 <html lang="id" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (() => {
+        try {
+          const theme = localStorage.getItem('cipherkey_theme');
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.dataset.theme = theme;
+          }
+        } catch {
+          // Keep the dark default when storage is unavailable.
+        }
+      })();
+    </script>
+    <style>
+      html, body { background: #111215; }
+      html[data-theme="light"], html[data-theme="light"] body { background: #f4f3ef; }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="CipherKey — Generator password, passphrase, token kriptografi, dan PIN modern berbasis Web Crypto CSPRNG 100% lokal di browser." />
     <meta name="theme-color" content="#111215" />

@@ -174,8 +174,11 @@ const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvw
 export function bytesToBase58(bytes: Uint8Array): string {
   if (bytes.length === 0) return '';
 
-  const digits = [0];
-  for (let i = 0; i < bytes.length; i++) {
+  const leadingZeroes = bytes.findIndex((byte) => byte !== 0);
+  const firstNonZero = leadingZeroes === -1 ? bytes.length : leadingZeroes;
+  const digits = firstNonZero === bytes.length ? [] : [0];
+
+  for (let i = firstNonZero; i < bytes.length; i++) {
     let carry = bytes[i];
     for (let j = 0; j < digits.length; j++) {
       carry += digits[j] << 8;
@@ -188,10 +191,7 @@ export function bytesToBase58(bytes: Uint8Array): string {
     }
   }
 
-  let output = '';
-  for (let i = 0; i < bytes.length && bytes[i] === 0; i++) {
-    output += BASE58_ALPHABET[0];
-  }
+  let output = BASE58_ALPHABET[0].repeat(firstNonZero);
   for (let i = digits.length - 1; i >= 0; i--) {
     output += BASE58_ALPHABET[digits[i]];
   }

@@ -44,7 +44,7 @@ export function usePasswordHistory() {
     setEntries((prev) => {
       if (prev.length > 0 && prev[0].value === result.value) return prev;
       const item: HistoryEntry = {
-        id: `${result.createdAt}-${Math.random().toString(36).slice(2, 7)}`,
+        id: `${result.createdAt}-${globalThis.crypto?.randomUUID?.() ?? `${prev.length}-${result.value.length}`}`,
         value: result.value,
         mode: result.metadata.mode,
         bits: result.metadata.theoreticalBits,

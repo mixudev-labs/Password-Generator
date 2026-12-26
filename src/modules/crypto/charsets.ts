@@ -27,11 +27,42 @@ export function filterChars(
 }
 
 /**
- * Calculates minimum length required so that `length * log2(poolSize) >= targetBits`.
+ * Returns the maximum theoretical entropy of a generated string.
+ * Without duplicate suppression, each position has `poolSize` choices.
+ * With duplicate suppression, the space is a permutation instead of a power.
  */
-export function calculateLengthForBits(targetBits: number, poolSize: number, minLen = 4, maxLen = 256): number {
+export function calculateEntropyBits(
+  length: number,
+  poolSize: number,
+  noDuplicates = false
+): number {
+  if (length <= 0 || poolSize <= 1) return 0;
+  if (!noDuplicates) return length * Math.log2(poolSize);
+  if (length > poolSize) return 0;
+
+  let bits = 0;
+  for (let index = 0; index < length; index++) {
+    bits += Math.log2(poolSize - index);
+  }
+  return bits;
+}
+
+/**
+ * Calculates minimum length required to reach `targetBits`.
+ */
+export function calculateLengthForBits(
+  targetBits: number,
+  poolSize: number,
+  minLen = 4,
+  maxLen = 256,
+  noDuplicates = false
+): number {
   if (poolSize <= 1) return minLen;
-  const bitsPerChar = Math.log2(poolSize);
-  const raw = Math.ceil(targetBits / bitsPerChar);
-  return Math.max(minLen, Math.min(maxLen, raw));
+
+  const upperBound = noDuplicates ? Math.min(maxLen, poolSize) : maxLen;
+  let length = Math.max(0, minLen);
+  while (length < upperBound && calculateEntropyBits(length, poolSize, noDuplicates) < targetBits) {
+    length++;
+  }
+  return Math.max(minLen, Math.min(upperBound, length));
 }

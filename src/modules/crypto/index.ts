@@ -13,6 +13,7 @@ export {
   CHARSET_SYMBOLS_URL_SAFE,
   CHARSET_UPPER,
   AMBIGUOUS_CHARS,
+  calculateEntropyBits,
   calculateLengthForBits,
 } from './charsets';
 export { entropyPool } from './entropyPool';

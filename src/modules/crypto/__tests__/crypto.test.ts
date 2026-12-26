@@ -10,7 +10,7 @@ import {
   generateRandomPassword,
   getWordlist,
 } from '../index';
-import { getSecureRandomInt } from '../csprng';
+import { bytesToBase58, getSecureRandomInt } from '../csprng';
 
 describe('CSPRNG Core', () => {
   it('generates values strictly within [0, max) with good uniformity', () => {
@@ -53,6 +53,33 @@ describe('CSPRNG Core', () => {
     for (const ch of res.value) {
       expect(AMBIGUOUS_CHARS.has(ch)).toBe(false);
     }
+  });
+
+  it('calculates no-duplicate entropy from permutations, not powers', () => {
+    const res = generateRandomPassword({
+      ...DEFAULT_CONFIG.random,
+      lengthMode: 'length',
+      length: 4,
+      uppercase: false,
+      lowercase: false,
+      numbers: true,
+      symbols: false,
+      noDuplicates: true,
+      noSequential: false,
+      requireEachSelected: false,
+    });
+
+    expect(res.metadata.theoreticalBits).toBeCloseTo(
+      Math.log2(10 * 9 * 8 * 7),
+      1
+    );
+  });
+
+  it('encodes Base58 zero bytes without an extra character', () => {
+    expect(bytesToBase58(new Uint8Array())).toBe('');
+    expect(bytesToBase58(new Uint8Array([0]))).toBe('1');
+    expect(bytesToBase58(new Uint8Array([0, 0]))).toBe('11');
+    expect(bytesToBase58(new Uint8Array([0, 1]))).toBe('12');
   });
 
   it('has clean, deduplicated Diceware wordlists across languages', () => {

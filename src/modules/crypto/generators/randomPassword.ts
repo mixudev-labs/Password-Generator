@@ -1,4 +1,5 @@
 import {
+  calculateEntropyBits,
   calculateLengthForBits,
   CHARSET_LOWER,
   CHARSET_NUMBERS,
@@ -78,7 +79,7 @@ function hasSequentialRun(chars: string[]): boolean {
 
 export function resolveRandomLength(options: RandomOptions, poolSize: number): number {
   if (options.lengthMode === 'bits') {
-    return calculateLengthForBits(options.targetBits, poolSize, 4, 256);
+    return calculateLengthForBits(options.targetBits, poolSize, 4, 256, options.noDuplicates);
   }
   return Math.max(4, Math.min(256, options.length));
 }
@@ -95,11 +96,24 @@ export function generateRandomPassword(options: RandomOptions): GeneratedResult 
 
   const poolChars = combined.split('');
   let targetLength = resolveRandomLength(options, poolChars.length);
-  let warning: string | undefined;
+  const warnings: string[] = [];
 
   if (options.noDuplicates && targetLength > poolChars.length) {
-    warning = `Opsi "Tanpa duplikat" dibatasi oleh jumlah karakter unik (${poolChars.length}). Panjang disesuaikan otomatis.`;
+    warnings.push(`Opsi "Tanpa duplikat" dibatasi oleh jumlah karakter unik (${poolChars.length}). Panjang disesuaikan otomatis.`);
     targetLength = poolChars.length;
+  }
+
+  if (options.requireEachSelected && pools.length > targetLength) {
+    warnings.push(`Panjang disesuaikan menjadi ${pools.length} agar tiap kategori terpilih dapat diwakili.`);
+    targetLength = pools.length;
+  }
+
+  if (
+    options.lengthMode === 'bits' &&
+    options.noDuplicates &&
+    calculateEntropyBits(targetLength, poolChars.length, true) < options.targetBits
+  ) {
+    warnings.push(`Target ${options.targetBits}-bit tidak dapat dicapai tanpa duplikat dengan ${poolChars.length} karakter unik.`);
   }
 
   const attemptBuild = (): string => {
@@ -146,7 +160,11 @@ export function generateRandomPassword(options: RandomOptions): GeneratedResult 
     }
   }
 
-  const theoreticalBits = +(password.length * Math.log2(poolChars.length)).toFixed(1);
+  const theoreticalBits = +calculateEntropyBits(
+    password.length,
+    poolChars.length,
+    options.noDuplicates
+  ).toFixed(1);
 
   return {
     value: password,
@@ -160,7 +178,7 @@ export function generateRandomPassword(options: RandomOptions): GeneratedResult 
       length: password.length,
       userEntropyMixed,
       poolFingerprint: poolState.fingerprint,
-      warning,
+      warning: warnings.length > 0 ? warnings.join(' ') : undefined,
     },
     createdAt: Date.now(),
   };

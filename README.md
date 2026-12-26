@@ -7,6 +7,8 @@
 Generator password, passphrase, token kriptografi, dan PIN modern berbasis **Web Crypto CSPRNG**.  
 Minimalis, nyaman di mata, responsif untuk PC & HP, serta berjalan **100% lokal di browser tanpa server**.
 
+**Live website:** [cipher-key-pi.vercel.app](https://cipher-key-pi.vercel.app/)
+
 <p>
   <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-7-1F2937?style=flat-square&logo=typescript&logoColor=3178C6" alt="TypeScript" />

@@ -17,6 +17,9 @@ export function CrackTimeGrid({ scenarios }: CrackTimeGridProps) {
       <div className="mb-2 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
         Estimasi waktu retas
       </div>
+      <p className="mb-2 text-[10px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        Teoritis untuk tebakan uniform; hasil nyata bergantung pada algoritma hash, rate limit, dan konfigurasi server.
+      </p>
       <div className="divide-y rounded-xl border" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface-inset)' }}>
         {scenarios.map((sc) => {
           const isSafe = sc.log10Seconds >= 9;
