@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="./public/favicon.svg" alt="CipherKey Logo" width="72" height="72" />
-
 # CipherKey
 
 **CSPRNG Password & Cryptographic Token Studio**
